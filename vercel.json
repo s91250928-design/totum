@@ -119,6 +119,10 @@
       "destination": "/api/seen?op=f"
     },
     {
+      "source": "/api/amb",
+      "destination": "/api/seen?op=a"
+    },
+    {
       "source": "/trade",
       "destination": "/index.html"
     }

@@ -3,6 +3,7 @@
 // доля считается только по настоящим сделкам с комиссией Totum, поэтому лишний адрес ничего не даст.
 // Места основателей живут здесь же: на бесплатном плане Vercel нельзя завести тринадцатую функцию.
 import founders from "../lib/founders.mjs";
+import amb from "../lib/amb.mjs";
 
 const env = (end) => process.env[`KV_${end}`] || Object.entries(process.env).find(([k]) => k.endsWith(`_${end}`) && !k.includes("READ_ONLY"))?.[1];
 const hits = new Map();
@@ -23,8 +24,18 @@ function founderCall(req) {
   } catch {}
   return false;
 }
+function ambCall(req) {
+  try {
+    const url = new URL(req.url || "/", "http://x");
+    if (url.searchParams.get("op") === "a") return true;
+    const path = url.pathname || "";
+    if (path === "/api/amb" || path.endsWith("/amb")) return true;
+  } catch {}
+  return false;
+}
 export default async function handler(req, res) {
   if (founderCall(req)) return founders(req, res);
+  if (ambCall(req)) return amb(req, res);
   res.setHeader("cache-control", "no-store");
   const URL_ = env("REST_API_URL"), TOKEN = env("REST_API_TOKEN");
   if (req.method !== "POST" || !URL_ || !TOKEN) return res.status(204).end();
