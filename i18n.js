@@ -917,7 +917,66 @@
     "50 мест уже заняты. Ник и фото всё равно можно поставить на карточку PnL.":"All 50 seats are taken. You can still put a name and photo on the PnL card.",
     "Счётчик мест появится, когда база ответит.":"The seat counter shows once the database answers.",
     "Подключите TON Connect":"Connect TON Connect",
-    "Сначала подключите кошелёк":"Connect a wallet first"
+    "Сначала подключите кошелёк":"Connect a wallet first",
+    "Адрес недействителен":"Address is not valid",
+    "Адрес действителен":"Address is valid",
+    "USDC в сети Arbitrum. Одна подпись счёта. Hyperliquid сам удержит комиссию сети — кошелёк покажет число. Totum — 0.":"USDC on Arbitrum. One account signature. Hyperliquid keeps the network fee, and the wallet shows the number. Totum is 0.",
+    "На странице":"Per page",
+    "Объём биржи от":"Exchange volume from",
+    "по увеличению":"low to high",
+    "по уменьшению":"high to low",
+    "Собираем данные с бирж…":"Collecting data from exchanges…",
+    "Биржи":"Exchanges",
+    "Связка":"Pair",
+    "инд.":"idx",
+    "· шорт":"· short",
+    "· лонг":"· long",
+    "· стоп":"· stop",
+    "Лента сделок":"Trade tape",
+    "Рабочий объём":"Working size",
+    "Горячие клавиши":"Hotkeys",
+    "Подтверждать сделки":"Confirm trades",
+    "Держать цену в центре":"Keep the price centered",
+    "Купить по рынку":"Buy at market",
+    "Продать по рынку":"Sell at market",
+    "Стоп и тейк при входе":"Stop and take-profit on entry",
+    "Стоп в Б/У":"Stop at breakeven",
+    "Развернуть":"Reverse",
+    "Закрыть по рынку":"Close at market",
+    "Позиции нет":"No position",
+    "Прибыль / убыток":"Profit / loss",
+    "Ждём сделки…":"Waiting for trades…",
+    "Объём $":"Size $",
+    "В центр (Пробел)":"Center (Space)",
+    "⦿ В центр":"⦿ Center",
+    "Заявки":"Orders",
+    "объём":"size",
+    "закрыть позицию":"close position",
+    "снять заявки":"cancel orders",
+    "стоп в безубыток":"stop to breakeven",
+    "в центр":"center",
+    "листать цены":"scroll prices",
+    "Пробел":"Space",
+    "колесо":"wheel",
+    "Изменить выбранный, $":"Edit the selected one, $",
+    "Тейк-профит, %":"Take-profit, %",
+    "последняя минута · кружок = объём":"last minute · circle = size",
+    "Ставятся в Totum сами, когда заявка исполнится и откроется позиция. До этого их нет. 0 — не ставить.":"Totum sets them when the order fills and the position opens. Until then they are not there. 0 means do not set.",
+    "Скальпинг-стакан — только для фьючерсов":"The scalping book is for futures only",
+    "Скальпинг-стакан работает для фьючерсов. Выберите фьючерсную пару.":"The scalping book works on futures. Pick a futures pair.",
+    "Безубыток с комиссиями:":"Breakeven with fees:",
+    "Сортировать: по убыванию / по возрастанию":"Sort: high to low / low to high",
+    "Разница в цене больше, чем фандинг даст за сутки — можно потерять на цене":"The price gap is larger than a day of funding. You can lose on price",
+    "Ставка Totum минус ставка биржи":"Totum rate minus the exchange rate",
+    "Ставка биржи минус ставка Totum":"Exchange rate minus the Totum rate",
+    "Связки Totum с другими биржами по разнице цен (за одну монету). Идея: купить там, где дешевле, продать там, где дороже, и закрыть обе позиции, когда цены сойдутся. Учитывайте комиссии и проскальзывание.":"Totum pairs with other exchanges by the price gap, per coin. Buy where it is cheaper, sell where it is more expensive, and close both when the prices meet. Count fees and slippage.",
+    "Объём на каждую биржу":"Size on each exchange",
+    "Стаканы":"Books",
+    "Фандинг связки":"Pair funding",
+    "Подключаемся к бирже напрямую…":"Connecting to the exchange directly…",
+    "Стакан биржи пустой — цену входа по нему не посчитать.":"The exchange book is empty, so the entry price cannot be calculated from it.",
+    "Закрыть (Esc)":"Close (Esc)",
+    "меньше часа":"under an hour"
   };
   const origText=new WeakMap();
   const origAttr=new WeakMap();
@@ -964,6 +1023,11 @@
     if((m=/^([\d\s\u00A0\u202F]+)\s*сделок$/.exec(key)))return m[1].replace(/\s/g,"")+" trades";
     if((m=/^[·•]\s*комиссия Totum\s+(\$[\d.,]+)\s+[—–-]\s+100 очков за каждый 1 USDC\.$/.exec(key)))return "· Totum fee "+m[1]+" — 100 points per 1 USDC.";
     if((m=/^Кошелёк (\S+)$/.exec(key)))return "Wallet "+m[1];
+    if((m=/^(Лонг|Шорт) (.+?) · (шорт|лонг) (.+)$/.exec(key))){
+      const a=m[1]==="Лонг"?"Long":"Short";
+      const b=m[3]==="шорт"?"short":"long";
+      return a+" "+m[2]+" · "+b+" "+m[4];
+    }
     if((m=/^(Лонг|Шорт) (.+)$/.exec(key)))return (m[1]==="Лонг"?"Long":"Short")+" "+m[2];
     if((m=/^Амбассадор #(\d+)$/.exec(key)))return "Ambassador #"+m[1];
     if((m=/^Зачислить (.+)$/.exec(key)))return "Credit "+m[1];
@@ -1000,6 +1064,27 @@
     if((m=/^Продать (.+)$/.exec(key)))return "Sell "+m[1];
     if((m=/^Размер \((.+)\)$/.exec(key)))return "Size ("+m[1]+")";
     if((m=/^(.+) \+ проскальз\.$/.exec(key)))return m[1]+" + slip.";
+    if((m=/^(\d+) бирж$/.exec(key)))return m[1]+" exchanges";
+    if((m=/^нет данных: (.*)$/.exec(key)))return "no data: "+m[1];
+    if((m=/^инд\. (.+)$/.exec(key)))return "idx "+m[1];
+    if((m=/^ставка за (\d+) ч$/.exec(key)))return "rate per "+m[1]+"h";
+    if((m=/^Фандинг за (\d+) ч$/.exec(key)))return "Funding per "+m[1]+"h";
+    if((m=/^(\d+) ч · (.+)$/.exec(key)))return m[1]+"h · "+m[2];
+    if((m=/^(\d+) ч$/.exec(key)))return m[1]+"h";
+    if((m=/^≈ (\d+) ч$/.exec(key)))return "≈ "+m[1]+"h";
+    if((m=/^≈ (\d+) дн\.$/.exec(key)))return "≈ "+m[1]+"d";
+    if((m=/^Показано (\d+)[–-](\d+) из (\d+) связок$/.exec(key)))return "Showing "+m[1]+"–"+m[2]+" of "+m[3]+" pairs";
+    if((m=/^покупка на (.+), продажа на (.+)$/.exec(key)))return "buy on "+m[1]+", sell on "+m[2];
+    if((m=/^выплата через (.+?) · (получаете|платите) (.+)$/.exec(key)))return "payout in "+m[1]+" · "+(m[2]==="получаете"?"you receive":"you pay")+" "+m[3];
+    if((m=/^(получаете|платите) (.+)$/.exec(key)))return (m[1]==="получаете"?"you receive":"you pay")+" "+m[2];
+    if((m=/^(.+) в сутки(?: · за прошлые 24 ч (.+))?$/.exec(key)))return m[1]+" per day"+(m[2]?" · past 24h "+m[2]:"");
+    if((m=/^Спред цены (.+?)(?: · войти и сразу выйти (.+))?$/.exec(key)))return "Price spread "+m[1]+(m[2]?" · enter and exit now "+m[2]:"");
+    if((m=/^В стакане меньше, чем нужно: хватает примерно на \$(.+)$/.exec(key)))return "The book is thinner than this size: it covers about $"+m[1];
+    if((m=/^Итог по цене ≈ вход \+ выход\. Комиссии — обычные ставки тейкера без скидок, у Totum (.+)\.$/.exec(key)))return "Price result ≈ entry + exit. Fees are regular taker rates with no discount. Totum is "+m[1]+".";
+    if((m=/^Связки Totum с другими биржами по разнице ставок\. Ставка приведена к (.+); под ней — период выплаты биржи и время до выплаты\. Идея: на одной бирже лонг, на другой шорт на ту же сумму — получаете разницу ставок\. Знак «!» — разница в цене больше, чем фандинг принесёт за сутки: можно потерять на цене\.$/.exec(key))){
+      const per=/^(\d+) ч$/.exec(m[1]);
+      return "Totum pairs with other exchanges by the rate gap. The rate is shown per "+(per?per[1]+"h":m[1])+"; under it is the exchange payout period and the time until payout. The idea: long on one exchange, short the same size on the other, and you keep the rate difference. “!” means the price gap is larger than a day of funding, so you can lose on price.";
+    }
     return null;
   }
   function toEn(src){
@@ -1083,7 +1168,7 @@
   window.totumT=function(s){
     if(lang()!=="en"||s==null)return s;
     const key=String(s).replace(/\s+/g," ").trim();
-    return Object.prototype.hasOwnProperty.call(dict,key)?dict[key]:s;
+    return Object.prototype.hasOwnProperty.call(dict,key)?dict[key]:(patterns(key)||s);
   };
   function boot(){
     lang();
