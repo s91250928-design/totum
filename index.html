@@ -6,14 +6,14 @@
 <title>totum.trade</title>
 <meta property="og:site_name" content="totum.trade">
 <meta property="og:title" content="totum">
-<meta property="og:description" content="Рефералу комиссия на 10% ниже, 70% его комиссии — вам.">
+<meta property="og:description" content="Рефералу комиссия на 10% ниже, 90% его комиссии — вам.">
 <meta property="og:url" content="https://totum.trade/">
 <meta property="og:image" content="https://totum.trade/icon.png">
 <link rel="icon" href="favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1798394100">
+<link rel="stylesheet" href="style.css?v=1798402000">
 <style>
 #sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
 #sizeLab{color:var(--muted)}
@@ -26,7 +26,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 #szOpts b{display:block;color:var(--text);font:700 15px Manrope,system-ui,sans-serif}
 #szOpts span{display:block;color:var(--muted);font:500 13px/1.35 Manrope,system-ui,sans-serif;white-space:normal}
 </style>
-<link rel="modulepreload" href="app.js?v=1798394100">
+<link rel="modulepreload" href="app.js?v=1798402000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
@@ -83,7 +83,7 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
       <div class="ls-copy">
         <h2>Твоя доля в Totum</h2>
         <p>Комиссию деньгами не возвращаем. За каждую сделку через Totum копятся <b>очки</b>: 100 очков за 1 USDC нашей комиссии. На очки будет аирдроп токена.</p>
-        <ul><li><b>Около 30% токена</b> отдаём за очки. Сеть — Arbitrum, тот же кошелёк, что для пополнения.</li><li><b>Дату раздачи объявим отдельно.</b> В первый день откроется не всё: остальное будет открываться постепенно.</li><li><b>Рефералу — отдельно.</b> 70% комиссии с объёма приглашённых, это не из твоих очков.</li></ul>
+        <ul><li><b>Около 30% токена</b> отдаём за очки. Сеть — Arbitrum, тот же кошелёк, что для пополнения.</li><li><b>Дату раздачи объявим отдельно.</b> В первый день откроется не всё: остальное будет открываться постепенно.</li><li><b>Рефералу — отдельно.</b> 90% комиссии с объёма приглашённых, это не из твоих очков.</li></ul>
       </div>
       <div class="ls-viz">
         <div class="ls-panel">
@@ -323,7 +323,6 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <button id="btnWithdraw" class="btn ghost small desk-fund" type="button">Вывести</button>
     <button id="btnSettings" class="btn ghost icon set-btn" type="button" title="Настройки" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 2.9a3.4 3.4 0 0 1 3.4 0l5.3 3.1a3.4 3.4 0 0 1 1.7 2.9v6.2a3.4 3.4 0 0 1-1.7 2.9l-5.3 3.1a3.4 3.4 0 0 1-3.4 0L5 18a3.4 3.4 0 0 1-1.7-2.9V8.9A3.4 3.4 0 0 1 5 6z"/><circle cx="12" cy="12" r="3"/><path d="M12 9V6.5"/></svg></button>
     <button id="founderBadge" class="founder-badge" type="button" hidden></button>
-    <button id="amb90Badge" class="amb90-badge" type="button" data-act="refopen" hidden>Амбассадор 90%</button>
     <button id="btnConnect" class="btn" title="Нажмите ещё раз, чтобы отключить">Подключить кошелёк</button>
   </div>
 </header>
@@ -795,19 +794,9 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 </dialog>
 <dialog id="refPop" class="sheet-dlg ref-card">
   <button type="button" class="ref-x" data-act="refclose" aria-label="Закрыть">×</button>
-  <div class="ref-top"><div><h2>Реферальная программа</h2><p data-ref-hint>Рефералу комиссия на 10% ниже, 70% его комиссии — вам.</p></div></div>
+  <div class="ref-top"><div><h2>Реферальная программа</h2><p data-ref-hint>Рефералу комиссия на 10% ниже, 90% его комиссии — вам.</p></div></div>
   <div class="ref-link"><input data-ref-url readonly placeholder="Ссылка"><button type="button" data-act="refcopy">Копировать</button></div>
   <div class="ref-foot"><button type="button" class="btn small" data-act="refshare">Поделиться</button><p class="ref-meta" data-ref-meta hidden><b data-ref-n>—</b> приглашено · <b data-ref-owed>—</b> вам</p><button type="button" class="btn small ghost" data-act="refclaim" data-ref-claimbtn hidden>Забрать</button><button type="button" class="btn small ghost" data-act="refmake" data-ref-make hidden>Включить код</button></div>
-  <div class="ref-amb" id="refAmb">
-    <p class="ref-amb-help" data-ref-ambhelp hidden>90% комиссии Totum для канала, который приводит людей. Обычная ссылка остаётся на 70%, пока заявку не одобрят.</p>
-    <p data-ref-ambline hidden></p>
-    <div data-ref-ambform hidden>
-      <input id="refChannel" maxlength="80" placeholder="Канал: t.me/… или @name" autocomplete="off">
-      <input id="refAmbNote" maxlength="160" placeholder="Коротко: о чём канал" autocomplete="off">
-      <button type="button" data-act="ambsend">Отправить заявку</button>
-    </div>
-    <button type="button" class="btn small ghost" data-act="ambapply" data-ref-ambbtn hidden>Заявка на 90%</button>
-  </div>
 </dialog>
 <dialog id="refDlg" class="sheet-dlg">
   <h2>Подпись кода</h2>
@@ -859,7 +848,6 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
     <button data-op="sorders" class="op-spot" type="button" hidden>История ордеров</button>
     <button data-op="strades" class="op-spot" type="button" hidden>История сделок</button>
     <button data-op="builder" id="opBuilderTab" type="button" hidden>Доход Totum</button>
-    <button data-op="amb" id="opAmbTab" type="button" hidden>Заявки</button>
   </div>
   <div class="pg-filters"><button data-opf="all" class="on" type="button">Все пары</button><button data-opf="cur" type="button">Текущая пара</button></div>
   <p class="muted small" id="opNote"></p>
@@ -1152,10 +1140,10 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 <script>
 try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Array.isArray(tonSaved))tonSaved=[];window.totumTonHold=tonSaved;window.totumTonUsd=tonSaved.reduce(function(s,r){return s+(Number(r.usd)||0)},0)}catch(e){}
 </script>
-<script src="desk.js?v=1798394100" defer></script>
+<script src="desk.js?v=1798402000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script src="i18n.js?v=1798394100"></script>
-<script type="module" src="app.js?v=1798394100"></script>
+<script src="i18n.js?v=1798402000"></script>
+<script type="module" src="app.js?v=1798402000"></script>
 <script type="module" src="ladder.js?v=1797724100"></script>
 <script type="module" src="twap.js?v=1797724100"></script>
 <script type="module" src="position.js?v=1797724100"></script>
@@ -1165,6 +1153,6 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="fund.js?v=1797710100"></script>
 <script type="module" src="gram-spot.js?v=1797694000"></script>
 <script src="scrub.js?v=1795914000" defer></script>
-<script src="liq.js?v=1798394100" defer></script>
+<script src="liq.js?v=1798402000" defer></script>
 </body>
 </html>

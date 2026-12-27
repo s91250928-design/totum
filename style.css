@@ -3189,25 +3189,4 @@ button.inp-unit::after{content:"▾";margin-left:3px;font-size:9px;color:var(--m
 .f-table{width:100%;border-collapse:collapse;font:500 12px "Manrope",var(--font)}
 .f-table th,.f-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .f-table td.f-addr{font-family:var(--mono);font-size:11px}
-.amb90-badge{border:0;border-radius:999px;padding:5px 10px;font:800 11px "Manrope",var(--font);color:#3a2500;background:linear-gradient(100deg,#ffe08a,#fff6d2 42%,#ffb703);box-shadow:0 0 0 1px rgba(255,196,60,.45),0 0 12px rgba(255,186,40,.7);animation:amb90-glow 1.8s ease-in-out infinite;cursor:pointer;white-space:nowrap}
-@keyframes amb90-glow{0%,100%{box-shadow:0 0 0 1px rgba(255,196,60,.4),0 0 8px rgba(255,186,40,.4)}50%{box-shadow:0 0 0 1px rgba(255,220,120,.85),0 0 18px rgba(255,196,40,.95)}}
-.ref-amb{margin-top:10px}
-.ref-amb-help,[data-ref-ambline]{margin:0;color:var(--muted);font:500 12.5px/1.4 "Manrope",var(--font)}
-[data-ref-ambline]{margin-top:6px;color:var(--text);font-weight:700}
-[data-ref-ambform]{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-[data-ref-ambform][hidden]{display:none}
-[data-ref-ambform] input{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 12px;font:500 13px "Manrope",var(--font)}
-[data-ref-ambform] button{border:0;border-radius:12px;background:var(--text);color:var(--bg);font-weight:800;padding:10px 12px;cursor:pointer}
-.ref-card [data-ref-hint].ref-hot{color:#9a5b00;font-weight:800}
-[data-theme="dark"] .ref-card [data-ref-hint].ref-hot{color:#ffd37a}
-.amb-rows{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.amb-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.amb-row b{font-size:14px}
-.amb-row .tag{margin-left:8px}
-.amb-row .f-addr{font-family:var(--mono);font-size:11px;margin:4px 0;word-break:break-all}
-.amb-row p{margin:4px 0}
-.amb-row .row{display:flex;gap:8px;margin-top:8px}
-@media (prefers-reduced-motion:reduce){
-  .amb90-badge{animation:none}
-}
 
