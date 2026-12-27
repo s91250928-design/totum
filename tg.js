@@ -88,15 +88,82 @@
 })();
 
 (function () {
-  function kb() {
-    var mob = window.matchMedia("(max-width:900px)").matches;
-    var el = document.activeElement;
-    var typing = !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && !el.readOnly && el.type !== "range");
-    var vv = window.visualViewport;
-    var keyboard = !!(vv && vv.height < window.innerHeight - 80);
-    document.body.classList.toggle("kb", mob && (typing || keyboard));
+  var vv = window.visualViewport;
+  function mob() { return window.matchMedia("(max-width:900px)").matches; }
+  function field(el) {
+    return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && !/^(checkbox|radio|range|button|file|submit)$/.test(el.type || "text"));
   }
-  document.addEventListener("focusin", kb);
-  document.addEventListener("focusout", function () { setTimeout(kb, 80); });
-  if (window.visualViewport) window.visualViewport.addEventListener("resize", kb);
+  function kb() {
+    var el = document.activeElement;
+    var on = field(el) && !el.readOnly;
+    var keyboard = !!(vv && vv.height < window.innerHeight - 80);
+    document.body.classList.toggle("kb", mob() && (on || keyboard));
+  }
+  var lock = null;
+  var touching = false;
+  var holdTimer = 0;
+  function zeroWin() {
+    if (window.scrollY) window.scrollTo(0, 0);
+    var se = document.scrollingElement;
+    if (se && se.scrollTop) se.scrollTop = 0;
+    if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+    if (document.body.scrollTop) document.body.scrollTop = 0;
+  }
+  function stick() {
+    if (!mob() || !lock || touching) return;
+    zeroWin();
+    if (lock.scroller && lock.scroller.scrollTop !== lock.top) lock.scroller.scrollTop = lock.top;
+  }
+  function arm(el) {
+    if (!mob() || !field(el)) return;
+    var scroller = el.closest(".dlg-body") || el.closest("dialog");
+    if (!scroller || !el.closest("dialog")) return;
+    if (!lock || lock.el !== el) lock = { el: el, scroller: scroller, top: scroller.scrollTop };
+    kb();
+    stick();
+    var n = 0;
+    clearInterval(holdTimer);
+    holdTimer = setInterval(function () {
+      stick();
+      if (++n > 30) clearInterval(holdTimer);
+    }, 40);
+  }
+  function release() {
+    setTimeout(function () {
+      var el = document.activeElement;
+      if (field(el) && el.closest && el.closest("dialog")) return;
+      clearInterval(holdTimer);
+      lock = null;
+      kb();
+    }, 80);
+  }
+  document.addEventListener("touchstart", function (e) {
+    var el = e.target.closest && e.target.closest("input, textarea");
+    if (el && field(el) && el.closest("dialog")) {
+      touching = false;
+      arm(el);
+      if (document.activeElement !== el) {
+        try { el.focus({ preventScroll: true }); } catch (err) {}
+      }
+      return;
+    }
+    if (e.target.closest && e.target.closest(".dlg-body")) touching = true;
+  }, true);
+  document.addEventListener("touchend", function () { touching = false; stick(); }, true);
+  document.addEventListener("touchcancel", function () { touching = false; stick(); }, true);
+  document.addEventListener("focusin", function (e) { arm(e.target); });
+  document.addEventListener("focusout", release);
+  document.addEventListener("close", function (e) {
+    if (!e.target || e.target.tagName !== "DIALOG") return;
+    e.target.style.transform = "";
+    lock = null;
+  }, true);
+  document.addEventListener("scroll", function (e) {
+    if (lock && e.target === lock.scroller) stick();
+  }, true);
+  if (vv) {
+    vv.addEventListener("scroll", stick);
+    vv.addEventListener("resize", stick);
+  }
+  window.addEventListener("scroll", stick, { passive: true });
 })();

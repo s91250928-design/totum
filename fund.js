@@ -296,18 +296,8 @@ function fundChime() {
 }
 document.addEventListener("pointerdown", () => fundSilence(), { once: true });
 
-function focusAmt(el) {
-  if (!el) return;
-  const scroller = el.closest(".dlg-body") || el.closest("dialog");
-  if (scroller && innerWidth <= 900) {
-    const box = scroller.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    const room = Math.min(box.bottom, innerHeight * 0.46);
-    if (r.bottom > room) scroller.scrollTop += r.bottom - room;
-    else if (r.top < box.top) scroller.scrollTop += r.top - box.top;
-  }
-  try { el.focus({ preventScroll: true }); }
-  catch { try { el.focus(); } catch { /* поле ещё не на экране */ } }
+function focusAmt() {
+  /* Не фокусируем поле и не двигаем страницу: на телефоне из-за этого прыгает адресная строка. */
 }
 
 function fundArm() {
@@ -896,8 +886,13 @@ document.getElementById("fundMode")?.addEventListener("click", (e) => {
   const b = e.target.closest("button[data-mode]");
   if (!b || b.dataset.mode === fundMode) return;
   if (fundAs === "token" && fundSpot) return;
+  const body = fundDlg?.querySelector(".dlg-body");
+  const top = body ? body.scrollTop : 0;
+  const active = document.activeElement;
+  if (active && fundDlg?.contains(active) && active.blur) active.blur();
   fundMode = b.dataset.mode;
   fundApplyMode();
+  if (body) body.scrollTop = top;
 });
 
 async function copyText(text, btn) {
@@ -989,7 +984,6 @@ function say(text, bad) {
   } else {
     out.textContent = text;
   }
-  if (bad) out.scrollIntoView({ block: "nearest" });
 }
 
 function sleep(ms) {
@@ -2010,7 +2004,6 @@ function fundShowSend(j) {
   if (trust) trust.hidden = !trustAsset(leg);
   fundShownFor = `${String(document.getElementById("fundAmt")?.value || "").trim()}|${String(document.getElementById("fundFrom")?.value || "").trim()}`;
   fundPaintWait("");
-  box?.scrollIntoView({ block: "nearest" });
 }
 
 document.getElementById("fundOtherWallet")?.addEventListener("click", async (e) => {
@@ -3600,22 +3593,6 @@ function holdScroll(el) {
 holdScroll(document.getElementById("pct"));
 holdScroll(document.getElementById("lev"));
 
-function seatTradeField(el) {
-  if (!el || !matchMedia("(max-width:900px)").matches) return;
-  const run = () => {
-    if (document.activeElement !== el) return;
-    const top = el.getBoundingClientRect().top;
-    const target = Math.round(window.innerHeight * 0.32);
-    const dy = top - target;
-    if (Math.abs(dy) > 16) window.scrollBy({ top: dy, behavior: "smooth" });
-  };
-  setTimeout(run, 60);
-  setTimeout(run, 340);
-}
-for (const id of ["size", "px"]) {
-  document.getElementById(id)?.addEventListener("focus", (e) => seatTradeField(e.target));
-}
-
 function syncDlgLock() {
   document.documentElement.classList.toggle("dlg-lock", !!document.querySelector("dialog[open]"));
 }
@@ -3630,10 +3607,10 @@ document.addEventListener("touchmove", (e) => {
 }, { passive: false });
 
 function pinDlg(dlg) {
-  if (!dlg || innerWidth > 900) return;
-  if (!dlg.dataset.pinH) dlg.dataset.pinH = innerHeight + "px";
-  dlg.style.height = dlg.dataset.pinH;
-  dlg.style.maxHeight = dlg.dataset.pinH;
+  if (!dlg) return;
+  dlg.style.height = "";
+  dlg.style.maxHeight = "";
+  delete dlg.dataset.pinH;
 }
 
 cashPaint();
