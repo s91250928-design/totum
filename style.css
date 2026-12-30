@@ -656,11 +656,11 @@ dialog.page-dlg[open]{display:flex}
   #fundDialog,#fundWalletDlg,#withdrawDialog,#wdFinal,#cashDlg,#histDialog,#transferDialog{overflow-anchor:none}
   @media (max-width:900px){
     html.dlg-lock,html.dlg-lock body{position:fixed;inset:0;width:100%;height:100dvh;max-height:100dvh;overflow:hidden;overscroll-behavior:none}
-    #fundDialog[open],#fundWalletDlg[open],#withdrawDialog[open],#wdFinal[open],#cashDlg[open],#histDialog[open],#transferDialog[open],#settingsPop[open]{
+    #fundDialog[open],#fundWalletDlg[open],#withdrawDialog[open],#wdFinal[open],#cashDlg[open],#histDialog[open],#transferDialog[open],#settingsPop[open],#supportDlg[open]{
       position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column
     }
     .inp input,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{font-size:16px}
-    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body,#settingsPop .dlg-body,#gramDialog .dlg-body{
+    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body,#settingsPop .dlg-body,#gramDialog .dlg-body,#supportDlg .dlg-body{
       flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none;
       padding-bottom:var(--kb, 0px)
     }
@@ -2051,10 +2051,12 @@ body.is-scrolling .rw-glow,body.is-scrolling .rw-coin img,body.is-scrolling .net
 .set-link span{display:flex;flex-direction:column;gap:4px;min-width:0}
 .set-link b{font-size:15px;font-weight:700}
 .set-link small{color:var(--muted);font-size:12.5px;line-height:1.4;font-weight:500}
-.sup-body{display:flex;flex-direction:column;gap:12px}
-.sup-body .inp{flex-direction:column;align-items:stretch;gap:6px}
-.sup-body .inp input,.sup-body textarea{width:100%;text-align:left;font-family:inherit;font-size:16px;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0}
-.sup-body textarea{min-height:140px;resize:vertical}
+.sup-body{display:flex;flex-direction:column;gap:14px;padding:16px 16px 24px}
+.sup-field{display:flex;flex-direction:column;align-items:stretch;gap:6px;height:auto;margin:0;padding:0;background:transparent;border:0}
+.sup-field span{color:var(--muted);font-size:13px;font-weight:600}
+#supportDlg .sup-field input,#supportDlg .sup-field textarea{display:block;width:100%;box-sizing:border-box;height:auto;min-height:48px;text-align:left;font-family:inherit;font-size:16px;font-weight:500;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:0}
+#supportDlg .sup-field textarea{min-height:160px;resize:vertical;line-height:1.4}
+#supportDlg .sup-field input:focus,#supportDlg .sup-field textarea:focus{border-color:var(--accent)}
 .sup-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .set-theme{border-bottom:0}
 .set-theme .seg{min-width:168px;flex:none}
