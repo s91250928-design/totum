@@ -26,6 +26,31 @@
       return j && /^0x[0-9a-f]{40}$/i.test(j.u || "") ? j.u : "";
     } catch (e) { return ""; }
   }
+  var CHAINS = {
+    1: "Ethereum",
+    10: "Optimism",
+    56: "BNB Chain",
+    100: "Gnosis",
+    137: "Polygon",
+    8453: "Base",
+    42161: "Arbitrum",
+    43114: "Avalanche",
+    534352: "Scroll",
+    80094: "Berachain"
+  };
+  function chainName(id) {
+    var n = Number(id);
+    if (!n) return "";
+    return CHAINS[n] ? CHAINS[n] + " (" + n + ")" : "chain " + n;
+  }
+  async function chain() {
+    try {
+      var w = window.totumWallet;
+      if (!w || !w.req) return "";
+      var id = await w.req("eth_chainId");
+      return chainName(id);
+    } catch (e) { return ""; }
+  }
   function show() {
     say("");
     if (contact && !contact.value) {
@@ -62,6 +87,7 @@
           text: body,
           contact: contact ? contact.value : "",
           wallet: wallet(),
+          chain: await chain(),
           tg: tgUser(),
           company: hp ? hp.value : "",
         }),
