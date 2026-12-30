@@ -67,12 +67,12 @@
         }),
       });
       var j = await r.json().catch(function () { return {}; });
-      if (!r.ok || !j.ok) { say(j.error || "Письмо не дошло до почты. Напишите ещё раз."); return; }
+      if (!r.ok || !j.ok) { say(j.error || "Пока не получилось доставить письмо на почту."); return; }
       text.value = "";
       draft = "";
       say("Письмо отправлено.");
     } catch (e) {
-      say("Письмо не дошло до почты. Напишите ещё раз.");
+      say("Пока не получилось доставить письмо на почту.");
     } finally {
       send.disabled = false;
     }
