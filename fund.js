@@ -893,11 +893,14 @@ document.getElementById("fundMode")?.addEventListener("click", (e) => {
   fundApplyMode();
   if (fundMode !== "exchange" || !body) return;
   const box = document.getElementById("fundFromBox");
+  const note = document.getElementById("fundRefundNote");
+  const btn = document.getElementById("fundExGo");
   requestAnimationFrame(() => {
-    if (!box) return;
-    const rect = box.getBoundingClientRect();
+    const target = (btn && !btn.hidden ? btn : null) || note || box;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
     const limit = body.getBoundingClientRect().bottom - 16;
-    if (rect.bottom > limit) body.scrollTop += rect.bottom - limit + 28;
+    if (rect.bottom > limit) body.scrollTop += rect.bottom - limit + 12;
   });
 });
 

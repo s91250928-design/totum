@@ -664,7 +664,10 @@ dialog.page-dlg[open]{display:flex}
       flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none
     }
     body.kb #fundDialog .dlg-body,body.kb #fundWalletDlg .dlg-body,body.kb #withdrawDialog .dlg-body,body.kb #wdFinal .dlg-body,body.kb #cashDlg .dlg-body,body.kb #transferDialog .dlg-body,body.kb #settingsPop .dlg-body,body.kb #gramDialog .dlg-body{
-      padding-bottom:calc(20px + var(--kb, 0px));scroll-padding-bottom:calc(20px + var(--kb, 0px))
+      padding-bottom:20px;scroll-padding-bottom:20px
+    }
+    body.kb-open #fundDialog[open],body.kb-open #fundWalletDlg[open],body.kb-open #withdrawDialog[open],body.kb-open #wdFinal[open],body.kb-open #cashDlg[open],body.kb-open #histDialog[open],body.kb-open #transferDialog[open],body.kb-open #settingsPop[open],body.kb-open #gramDialog[open]{
+      top:var(--vv-top, 0px);bottom:auto;height:var(--vv-h, 100dvh);max-height:var(--vv-h, 100dvh)
     }
     dialog input,dialog textarea{scroll-margin:0}
   }
