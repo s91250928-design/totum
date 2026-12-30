@@ -666,7 +666,7 @@
     "Отправить":"Send",
     "Напишите, что случилось.":"Write what happened.",
     "Письмо отправлено.":"Sent.",
-    "Не получилось отправить. Напишите ещё раз.":"Could not send. Try again.",
+    "Письмо не дошло до почты. Напишите ещё раз.":"The letter did not reach the mailbox. Try again.",
     "Слишком часто. Напишите чуть позже.":"Too many letters. Try again in a little while.",
     "Тема":"Theme",
     "Тёмная":"Dark",
