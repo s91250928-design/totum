@@ -660,14 +660,9 @@ dialog.page-dlg[open]{display:flex}
       position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0;overflow:hidden;display:flex;flex-direction:column
     }
     .inp input,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea{font-size:16px}
-    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body,#settingsPop .dlg-body{
-      flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none
-    }
-    body.kb #fundDialog .dlg-body,body.kb #fundWalletDlg .dlg-body,body.kb #withdrawDialog .dlg-body,body.kb #wdFinal .dlg-body,body.kb #cashDlg .dlg-body,body.kb #transferDialog .dlg-body,body.kb #settingsPop .dlg-body,body.kb #gramDialog .dlg-body{
-      padding-bottom:20px;scroll-padding-bottom:20px
-    }
-    body.kb-open #fundDialog[open],body.kb-open #fundWalletDlg[open],body.kb-open #withdrawDialog[open],body.kb-open #wdFinal[open],body.kb-open #cashDlg[open],body.kb-open #histDialog[open],body.kb-open #transferDialog[open],body.kb-open #settingsPop[open],body.kb-open #gramDialog[open]{
-      top:var(--vv-top, 0px);bottom:auto;height:var(--vv-h, 100dvh);max-height:var(--vv-h, 100dvh)
+    #fundDialog .dlg-body,#fundWalletDlg .dlg-body,#withdrawDialog .dlg-body,#wdFinal .dlg-body,#cashDlg .dlg-body,#transferDialog .dlg-body,#settingsPop .dlg-body,#gramDialog .dlg-body{
+      flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none;
+      padding-bottom:var(--kb, 0px)
     }
     dialog input,dialog textarea{scroll-margin:0}
   }

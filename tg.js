@@ -102,14 +102,12 @@
     return n > 80 ? n : 0;
   }
   try { sessionStorage.removeItem("totum.kb"); } catch (e) {}
-  // Только измеренная видимая высота. Вычитать «примерную клавиатуру» нельзя:
-  // на iPhone окно уже уменьшено, и шторка становилась короче экрана.
-  function box() {
+  // Шторка всегда на весь экран. Менять её высоту нельзя: на закрытии клавиатуры
+  // под ней на секунды просвечивала вкладка «Активы».
+  function gap() {
     var inner = window.innerHeight;
-    var vvH = vv && vv.height ? Math.round(vv.height) : inner;
-    var seen = Math.min(inner, vvH);
-    var top = vv && Math.round(vv.height) <= inner ? Math.round(vv.offsetTop || 0) : 0;
-    if (top < 0 || top > inner) top = 0;
+    var vvGap = 0;
+    if (vv && vv.height) vvGap = Math.max(0, Math.round(inner - vv.height - (vv.offsetTop || 0)));
     var cur = cssPx("--tg-viewport-height");
     var stable = cssPx("--tg-viewport-stable-height");
     if (!(cur && stable && stable > cur + 80)) {
@@ -117,85 +115,96 @@
       cur = tg ? Number(tg.viewportHeight) || 0 : 0;
       stable = tg ? Number(tg.viewportStableHeight) || 0 : 0;
     }
-    var vvUnmoved = Math.abs(vvH - inner) < 30;
-    if (cur > 120 && stable > cur + 80 && vvUnmoved && cur + 60 < seen) {
-      seen = Math.round(cur);
-      top = 0;
-    }
-    if (vv && vv.height && seen + 4 < Math.round(vv.height) && !vvUnmoved) {
-      seen = Math.round(vv.height);
-      top = Math.round(vv.offsetTop || 0);
-    }
-    if (seen > inner) seen = inner;
-    if (top + seen > inner + 2) top = Math.max(0, inner - seen);
-    return { h: Math.round(seen), top: Math.round(Math.max(0, top)) };
+    var tgGap = cur > 120 && stable > cur + 80 ? Math.round(stable - cur) : 0;
+    if (vvGap > 80) return vvGap;
+    if (tgGap > 80 && Math.abs((vv && vv.height ? vv.height : inner) - inner) < 30) return tgGap;
+    return 0;
   }
-  function apply() {
-    if (!mob()) return;
+  function line() {
+    var g = gap();
+    var vvGap = vv && vv.height ? Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)) : 0;
+    if (g > 80 && vvGap > 80) return Math.round(vv.offsetTop + vv.height) - 16;
+    if (g > 80) return window.innerHeight - g - 16;
+    return window.innerHeight - 16;
+  }
+  function paint() {
+    var g = gap();
     var open = document.querySelector("dialog[open]");
-    if (!open) {
-      document.body.classList.remove("kb", "kb-open");
-      return;
-    }
-    var b = box();
-    var keyboard = b.h + 50 < window.innerHeight;
-    if (dlgField() || keyboard) {
-      var h = keyboard ? b.h : window.innerHeight;
-      var top = keyboard ? b.top : 0;
-      var root = document.documentElement;
-      root.style.setProperty("--vv-h", h + "px");
-      root.style.setProperty("--vv-top", top + "px");
-      document.body.classList.add("kb");
-      document.body.classList.add("kb-open");
-    } else {
-      document.body.classList.remove("kb", "kb-open");
-    }
+    var on = !!(open && mob() && g > 80);
+    document.documentElement.style.setProperty("--kb", on ? g + "px" : "0px");
+    return on ? g : 0;
   }
   var dragging = false;
   var userMoved = false;
-  var revealTimer = 0;
+  var held = null;
+  var settleTimer = 0;
+  var raf = 0;
+  function glide(scroller, to) {
+    if (!scroller) return;
+    to = Math.max(0, Math.round(to));
+    var from = scroller.scrollTop;
+    var dist = to - from;
+    cancelAnimationFrame(raf);
+    if (Math.abs(dist) < 2) { scroller.scrollTop = to; return; }
+    var t0 = performance.now();
+    function step(now) {
+      if (dragging || userMoved) return;
+      var p = Math.min(1, (now - t0) / 240);
+      var e = 1 - Math.pow(1 - p, 3);
+      scroller.scrollTop = from + dist * e;
+      if (p < 1) raf = requestAnimationFrame(step);
+    }
+    raf = requestAnimationFrame(step);
+  }
   function reveal(el) {
     if (!mob() || dragging || userMoved || !field(el)) return;
     var scroller = el.closest(".dlg-body");
     var dlg = el.closest("dialog");
     if (!scroller || !dlg) return;
-    var boxEl = el.closest("#fundFromBox") || el;
-    var fieldRect = el.getBoundingClientRect();
-    var bottom = fieldRect.bottom;
-    if (boxEl.id === "fundFromBox") {
+    var edge = line();
+    var rect = el.getBoundingClientRect();
+    var bottom = rect.bottom;
+    var boxEl = el.closest("#fundFromBox");
+    if (boxEl) {
       var note = document.getElementById("fundRefundNote");
       var go = document.getElementById("fundExGo");
       var extra = bottom;
       if (note && dlg.contains(note) && note.offsetParent) extra = Math.max(extra, note.getBoundingClientRect().bottom);
       if (go && dlg.contains(go) && go.offsetParent) extra = Math.max(extra, go.getBoundingClientRect().bottom);
-      var frameNow = scroller.getBoundingClientRect();
-      var room = frameNow.bottom - 14 - (frameNow.top + 8);
-      if (extra - fieldRect.top <= room) bottom = extra;
+      var room = edge - (scroller.getBoundingClientRect().top + 8);
+      if (extra - rect.top <= room) bottom = extra;
     }
-    var frame = scroller.getBoundingClientRect();
-    var limit = frame.bottom - 14;
-    if (bottom > limit) scroller.scrollTop += bottom - limit + 8;
-    else if (fieldRect.bottom < frame.top + 8) scroller.scrollTop -= frame.top + 8 - fieldRect.bottom;
+    if (bottom > edge) glide(scroller, scroller.scrollTop + bottom - edge + 12);
+    else if (rect.bottom < scroller.getBoundingClientRect().top + 8) glide(scroller, scroller.scrollTop - (scroller.getBoundingClientRect().top + 8 - rect.bottom));
   }
-  function scheduleReveal() {
-    clearTimeout(revealTimer);
-    revealTimer = setTimeout(function () {
-      revealTimer = 0;
-      reveal(dlgField());
-    }, 70);
+  function settle() {
+    settleTimer = 0;
+    var g = paint();
+    var el = dlgField();
+    var scroller = el && el.closest(".dlg-body");
+    var clipped = !!(el && el.getBoundingClientRect().bottom > line() + 4);
+    if (el && scroller && !dragging && !userMoved && clipped) {
+      if (!held) held = { scroll: scroller.scrollTop, inner: window.innerHeight, gap: g };
+      requestAnimationFrame(function () { reveal(dlgField()); });
+      return;
+    }
+    if (!held || dragging || userMoved) return;
+    var grew = window.innerHeight > held.inner + 80;
+    var gapClosed = held.gap > 80 && g < 80;
+    if (!grew && !gapClosed) return;
+    var back = scroller || document.querySelector("dialog[open] .dlg-body");
+    var home = held.scroll;
+    held = null;
+    glide(back, home);
   }
-  function arm(el) {
-    if (!mob() || !field(el) || !el.closest || !el.closest("dialog")) return;
-    dragging = false;
-    userMoved = false;
-    apply();
-    scheduleReveal();
+  function schedule() {
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 160);
   }
   document.addEventListener("touchstart", function (e) {
     var el = e.target.closest && e.target.closest("input, textarea");
     if (el && field(el) && el.closest("dialog")) {
       dragging = false;
-      userMoved = false;
       if (document.activeElement !== el) {
         try { el.focus({ preventScroll: true }); } catch (err) {}
       }
@@ -204,7 +213,8 @@
     if (e.target.closest && e.target.closest(".dlg-body")) {
       dragging = true;
       userMoved = true;
-      clearTimeout(revealTimer);
+      cancelAnimationFrame(raf);
+      clearTimeout(settleTimer);
     }
   }, true);
   document.addEventListener("touchend", function () { dragging = false; }, true);
@@ -213,37 +223,37 @@
     if (!dlgField()) return;
     var el = e.target.closest && e.target.closest("input, textarea");
     if (el && field(el)) return;
-    if (e.target.closest && e.target.closest(".dlg-body, dialog")) {
+    if (e.target.closest && e.target.closest(".dlg-body")) {
       dragging = true;
       userMoved = true;
-      clearTimeout(revealTimer);
+      cancelAnimationFrame(raf);
+      clearTimeout(settleTimer);
     }
   }, { capture: true, passive: true });
-  document.addEventListener("focusin", function (e) { arm(e.target); });
+  document.addEventListener("focusin", function (e) {
+    if (!field(e.target) || !e.target.closest || !e.target.closest("dialog")) return;
+    userMoved = false;
+    schedule();
+  });
   document.addEventListener("focusout", function () {
     setTimeout(function () {
       if (dlgField()) return;
-      clearTimeout(revealTimer);
-      dragging = false;
-      userMoved = false;
-      apply();
-    }, 80);
+      schedule();
+    }, 60);
   });
   document.addEventListener("close", function (e) {
     if (!e.target || e.target.tagName !== "DIALOG") return;
-    clearTimeout(revealTimer);
+    clearTimeout(settleTimer);
+    cancelAnimationFrame(raf);
     dragging = false;
     userMoved = false;
-    apply();
+    held = null;
+    paint();
   }, true);
-  function onGeom() {
-    apply();
-    if (dlgField() && !dragging && !userMoved) scheduleReveal();
-  }
-  if (vv) vv.addEventListener("resize", onGeom);
-  window.addEventListener("resize", onGeom);
+  if (vv) vv.addEventListener("resize", schedule);
+  window.addEventListener("resize", schedule);
   var tg = window.Telegram && window.Telegram.WebApp;
   if (tg && tg.onEvent) {
-    try { tg.onEvent("viewportChanged", onGeom); } catch (e) {}
+    try { tg.onEvent("viewportChanged", schedule); } catch (e) {}
   }
 })();
