@@ -887,12 +887,18 @@ document.getElementById("fundMode")?.addEventListener("click", (e) => {
   if (!b || b.dataset.mode === fundMode) return;
   if (fundAs === "token" && fundSpot) return;
   const body = fundDlg?.querySelector(".dlg-body");
-  const top = body ? body.scrollTop : 0;
   const active = document.activeElement;
   if (active && fundDlg?.contains(active) && active.blur) active.blur();
   fundMode = b.dataset.mode;
   fundApplyMode();
-  if (body) body.scrollTop = top;
+  if (fundMode !== "exchange" || !body) return;
+  const box = document.getElementById("fundFromBox");
+  requestAnimationFrame(() => {
+    if (!box) return;
+    const rect = box.getBoundingClientRect();
+    const limit = body.getBoundingClientRect().bottom - 16;
+    if (rect.bottom > limit) body.scrollTop += rect.bottom - limit + 28;
+  });
 });
 
 async function copyText(text, btn) {

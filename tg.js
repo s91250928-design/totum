@@ -93,15 +93,23 @@
   function field(el) {
     return !!(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && !/^(checkbox|radio|range|button|file|submit)$/.test(el.type || "text"));
   }
-  function kb() {
+  function dlgField() {
+    var el = document.activeElement;
+    return field(el) && el.closest && el.closest("dialog") ? el : null;
+  }
+  function inset() {
+    if (!vv) return 0;
+    return Math.max(0, Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0)));
+  }
+  function paint() {
     var el = document.activeElement;
     var on = field(el) && !el.readOnly;
-    var keyboard = !!(vv && vv.height < window.innerHeight - 80);
-    document.body.classList.toggle("kb", mob() && (on || keyboard));
+    var gap = inset();
+    var keyboard = gap > 80;
+    var show = mob() && (on || keyboard);
+    document.body.classList.toggle("kb", show);
+    document.documentElement.style.setProperty("--kb", show && keyboard ? gap + "px" : "0px");
   }
-  var lock = null;
-  var touching = false;
-  var holdTimer = 0;
   function zeroWin() {
     if (window.scrollY) window.scrollTo(0, 0);
     var se = document.scrollingElement;
@@ -109,61 +117,75 @@
     if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
     if (document.body.scrollTop) document.body.scrollTop = 0;
   }
-  function stick() {
-    if (!mob() || !lock || touching) return;
-    zeroWin();
-    if (lock.scroller && lock.scroller.scrollTop !== lock.top) lock.scroller.scrollTop = lock.top;
+  var touching = false;
+  var userMoved = false;
+  var holdTimer = 0;
+  function place(el) {
+    if (!mob() || touching || userMoved || !field(el)) return;
+    var scroller = el.closest(".dlg-body");
+    if (!scroller || !el.closest("dialog")) return;
+    var rect = el.getBoundingClientRect();
+    var box = scroller.getBoundingClientRect();
+    var vvBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    var limit = Math.min(box.bottom, vvBottom) - 12;
+    var topLimit = Math.max(box.top, vv ? vv.offsetTop : 0) + 8;
+    var want = rect.bottom + 96;
+    if (want > limit) scroller.scrollTop += want - limit;
+    else if (rect.top < topLimit) scroller.scrollTop -= topLimit - rect.top;
   }
   function arm(el) {
-    if (!mob() || !field(el)) return;
-    var scroller = el.closest(".dlg-body") || el.closest("dialog");
-    if (!scroller || !el.closest("dialog")) return;
-    if (!lock || lock.el !== el) lock = { el: el, scroller: scroller, top: scroller.scrollTop };
-    kb();
-    stick();
+    if (!mob() || !field(el) || !el.closest || !el.closest("dialog")) return;
+    userMoved = false;
+    paint();
     var n = 0;
     clearInterval(holdTimer);
     holdTimer = setInterval(function () {
-      stick();
-      if (++n > 30) clearInterval(holdTimer);
-    }, 40);
+      if (!dlgField()) { clearInterval(holdTimer); return; }
+      zeroWin();
+      place(document.activeElement);
+      if (++n > 24) clearInterval(holdTimer);
+    }, 50);
   }
   function release() {
     setTimeout(function () {
-      var el = document.activeElement;
-      if (field(el) && el.closest && el.closest("dialog")) return;
+      if (dlgField()) return;
       clearInterval(holdTimer);
-      lock = null;
-      kb();
+      userMoved = false;
+      paint();
     }, 80);
   }
   document.addEventListener("touchstart", function (e) {
     var el = e.target.closest && e.target.closest("input, textarea");
     if (el && field(el) && el.closest("dialog")) {
       touching = false;
-      arm(el);
       if (document.activeElement !== el) {
         try { el.focus({ preventScroll: true }); } catch (err) {}
       }
       return;
     }
-    if (e.target.closest && e.target.closest(".dlg-body")) touching = true;
+    if (e.target.closest && e.target.closest(".dlg-body, dialog")) {
+      touching = true;
+      userMoved = true;
+      clearInterval(holdTimer);
+    }
   }, true);
-  document.addEventListener("touchend", function () { touching = false; stick(); }, true);
-  document.addEventListener("touchcancel", function () { touching = false; stick(); }, true);
+  document.addEventListener("touchend", function () { touching = false; if (dlgField()) zeroWin(); }, true);
+  document.addEventListener("touchcancel", function () { touching = false; if (dlgField()) zeroWin(); }, true);
   document.addEventListener("focusin", function (e) { arm(e.target); });
   document.addEventListener("focusout", release);
   document.addEventListener("close", function (e) {
     if (!e.target || e.target.tagName !== "DIALOG") return;
     e.target.style.transform = "";
-    lock = null;
-  }, true);
-  document.addEventListener("scroll", function (e) {
-    if (lock && e.target === lock.scroller) stick();
+    clearInterval(holdTimer);
+    userMoved = false;
+    paint();
   }, true);
   if (vv) {
-    vv.addEventListener("scroll", stick);
-    vv.addEventListener("resize", stick);
+    vv.addEventListener("scroll", function () { if (dlgField() && !touching) zeroWin(); });
+    vv.addEventListener("resize", function () {
+      paint();
+      if (!touching && !userMoved) place(document.activeElement);
+    });
   }
-  window.addEventListener("scroll", stick, { passive: true });
+  window.addEventListener("scroll", function () { if (dlgField()) zeroWin(); }, { passive: true });
 })();
