@@ -41,9 +41,17 @@
   if (back) back.addEventListener("click", function () {
     try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); }
   });
+  var draft = "";
+  text.addEventListener("input", function () { draft = text.value || ""; });
+  function typed() {
+    try { text.blur(); } catch (e) {}
+    var a = String(text.value || "");
+    var b = String(draft || "");
+    return (a.length >= b.length ? a : b).replace(/\u00a0/g, " ").trim();
+  }
   send.addEventListener("click", async function () {
-    var body = (text.value || "").trim();
-    if (body.length < 8) { say("Напишите, что случилось."); return; }
+    var body = typed();
+    if (!body) { say("Напишите, что случилось."); return; }
     send.disabled = true;
     say("");
     try {
@@ -61,6 +69,7 @@
       var j = await r.json().catch(function () { return {}; });
       if (!r.ok || !j.ok) { say(j.error || "Не получилось отправить. Напишите ещё раз."); return; }
       text.value = "";
+      draft = "";
       say("Письмо отправлено.");
     } catch (e) {
       say("Не получилось отправить. Напишите ещё раз.");

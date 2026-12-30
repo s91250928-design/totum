@@ -25,15 +25,16 @@ label.inp:has(#size:not(:placeholder-shown)) #sizeLab{display:none!important}
 #szOpts button.on{border-color:var(--accent)!important}
 #szOpts b{display:block;color:var(--text);font:700 15px Manrope,system-ui,sans-serif}
 #szOpts span{display:block;color:var(--muted);font:500 13px/1.35 Manrope,system-ui,sans-serif;white-space:normal}
-#tonCatalog{margin:0;padding:7px 14px;text-align:center;font:500 12px/1.45 Manrope,system-ui,sans-serif;background:#10182a;color:#d5dbe6}
+#tonCatalog{margin:0;padding:7px 14px;text-align:center;font:500 12px/1.45 Manrope,system-ui,sans-serif;background:#10182a;color:#d5dbe6;overflow:hidden;max-height:96px;touch-action:none;cursor:grab}
 #tonCatalog a{color:#8eb6ff}
-body.boot #tonCatalog{visibility:visible;position:relative;z-index:1001}
+html.ton-note-off #tonCatalog{display:none}
 </style>
 <link rel="modulepreload" href="app.js?v=1798761000">
 </head>
 <body data-mv="trade" data-cp="chart" class="boot">
 <script>
 (function(){
+  try { if (localStorage.getItem("totum.tonNote") === "1") document.documentElement.classList.add("ton-note-off"); } catch (e) {}
   if (!matchMedia("(max-width:900px)").matches) return;
   var app = "futures";
   try { app = localStorage.getItem("totum.app") || app; } catch (e) {}
@@ -201,6 +202,60 @@ body.boot #tonCatalog{visibility:visible;position:relative;z-index:1001}
   <footer class="ln-foot"><span>© Totum</span><span>Торговля с плечом связана с высоким риском потери средств.</span><span>Спот GRAM идёт через TON Swap в сети TON: USDC меняется на GRAM, деньги остаются на вашем кошельке. <a href="https://ton.app/app/totum" target="_blank" rel="noopener">Find us on Ton.app</a></span></footer>
 </div>
 <p id="tonCatalog">Спот GRAM идёт через TON Swap в сети TON: USDC меняется на GRAM, деньги остаются на вашем кошельке. <a href="https://ton.app/app/totum" target="_blank" rel="noopener">Find us on Ton.app</a></p>
+<script>
+(function () {
+  var el = document.getElementById("tonCatalog");
+  if (!el || document.documentElement.classList.contains("ton-note-off")) return;
+  var startY = 0, dy = 0, drag = false, h = 0, link = false;
+  function up(e) {
+    if (!drag) return;
+    drag = false;
+    var gone = !link && dy < -24;
+    el.style.transition = "transform .45s ease, opacity .45s ease, max-height .5s ease, padding .5s ease";
+    if (!gone) {
+      el.style.transform = "";
+      el.style.opacity = "";
+      return;
+    }
+    el.style.maxHeight = (h || el.getBoundingClientRect().height) + "px";
+    requestAnimationFrame(function () {
+      el.style.transform = "translateY(-100%)";
+      el.style.opacity = "0";
+      el.style.maxHeight = "0px";
+      el.style.paddingTop = "0px";
+      el.style.paddingBottom = "0px";
+    });
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      try { localStorage.setItem("totum.tonNote", "1"); } catch (err) {}
+      document.documentElement.classList.add("ton-note-off");
+      el.remove();
+    }
+    el.addEventListener("transitionend", finish);
+    setTimeout(finish, 620);
+  }
+  el.addEventListener("pointerdown", function (e) {
+    link = !!(e.target && e.target.closest && e.target.closest("a"));
+    drag = true;
+    startY = e.clientY;
+    dy = 0;
+    h = el.getBoundingClientRect().height;
+    el.style.transition = "none";
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  el.addEventListener("pointermove", function (e) {
+    if (!drag || link) return;
+    dy = Math.min(0, e.clientY - startY);
+    if (dy > -4) return;
+    el.style.transform = "translateY(" + dy + "px)";
+    el.style.opacity = String(Math.max(0.15, 1 + dy / (h || 48)));
+  });
+  el.addEventListener("pointerup", up);
+  el.addEventListener("pointercancel", up);
+})();
+</script>
 <!-- Шапка: логотип, выбор пары, ключевые цифры рынка, кошелёк -->
 <header class="top">
   <button id="btnBack" class="btn ghost icon back-btn" type="button" title="Назад" aria-label="Назад">←</button>
@@ -1159,7 +1214,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script src="desk.js?v=1798402000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
 <script src="i18n.js?v=1798764000"></script>
-<script src="support.js?v=1798765000" defer></script>
+<script src="support.js?v=1798768000" defer></script>
 <script type="module" src="app.js?v=1798761000"></script>
 <script type="module" src="ladder.js?v=1797724100"></script>
 <script type="module" src="twap.js?v=1797724100"></script>
