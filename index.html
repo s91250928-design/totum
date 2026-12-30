@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preload" href="fonts/unbounded-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="brand/spin.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="style.css?v=1798755000">
+<link rel="stylesheet" href="style.css?v=1798764000">
 <style>
 #sizeUnit,button.inp-unit{-webkit-appearance:none!important;appearance:none!important;background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--text)!important;padding:0 2px 0 8px!important;margin:0!important;height:auto!important;min-height:0!important;line-height:1.2!important;font:700 13px Manrope,system-ui,sans-serif!important}
 #sizeLab{color:var(--muted)}
@@ -816,6 +816,7 @@ body.boot #tonCatalog{visibility:visible;position:relative;z-index:1001}
     <label class="set-row"><span><b>Риск ADL</b><small>Предупреждение, если позицию могут закрыть по автоделевериджу.</small></span><input type="checkbox" id="setAdl"><i></i></label>
     <div class="set-row set-theme set-lang" data-i18n-skip="1"><span><b id="setLangLabel">Язык</b></span><div class="seg" id="setLangSeg"><button type="button" data-lang-set="ru">Русский</button><button type="button" data-lang-set="en">English</button></div></div>
     <div class="set-row set-theme"><span><b>Тема</b></span><div class="seg" id="setThemeSeg"><button type="button" data-theme-set="dark">Тёмная</button><button type="button" data-theme-set="light">Светлая</button></div></div>
+    <button id="setSupport" class="set-link" type="button"><span><b>Поддержка</b><small>Написать, если что-то не работает</small></span></button>
     <div class="set-founder" id="setFounder">
       <b id="setFounderTitle">Амбассадоры</b>
       <p id="setFounderText" class="muted small"></p>
@@ -824,6 +825,17 @@ body.boot #tonCatalog{visibility:visible;position:relative;z-index:1001}
       <div class="row"><button id="founderSave" class="btn small" type="button">Сохранить ник</button><button id="founderAdmin" class="btn small ghost" type="button" hidden>База</button></div>
     </div>
     <button id="setForget" class="btn ghost" type="button">Удалить ключ для сделок с устройства</button>
+  </div>
+</dialog>
+<dialog id="supportDlg" class="page-dlg">
+  <div class="pg-head"><button id="supBack" class="icon-btn2" type="button" aria-label="Назад">←</button><h2>Поддержка</h2></div>
+  <div class="dlg-body sup-body">
+    <p class="muted small">Опишите, что случилось. Письмо придёт на support@totum.trade.</p>
+    <label class="inp"><span>Как с вами связаться</span><input id="supContact" maxlength="80" autocomplete="off" placeholder="почта или @telegram"></label>
+    <label class="inp sup-text"><span>Что случилось</span><textarea id="supText" maxlength="4000" rows="6" placeholder="Коротко: где и что не так"></textarea></label>
+    <input id="supCompany" class="sup-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="supNote" class="muted small"></p>
+    <button id="supSend" class="btn wide-btn" type="button">Отправить</button>
   </div>
 </dialog>
 <dialog id="founderAdminDlg" class="page-dlg">
@@ -1146,7 +1158,8 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1798402000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script src="i18n.js?v=1798405100"></script>
+<script src="i18n.js?v=1798764000"></script>
+<script src="support.js?v=1798764000" defer></script>
 <script type="module" src="app.js?v=1798761000"></script>
 <script type="module" src="ladder.js?v=1797724100"></script>
 <script type="module" src="twap.js?v=1797724100"></script>

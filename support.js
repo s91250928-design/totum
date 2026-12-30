@@ -1,0 +1,71 @@
+(function () {
+  var openBtn = document.getElementById("setSupport");
+  var dlg = document.getElementById("supportDlg");
+  var back = document.getElementById("supBack");
+  var send = document.getElementById("supSend");
+  var text = document.getElementById("supText");
+  var contact = document.getElementById("supContact");
+  var note = document.getElementById("supNote");
+  var hp = document.getElementById("supCompany");
+  if (!openBtn || !dlg || !send || !text) return;
+
+  function say(s) {
+    if (!note) return;
+    note.textContent = window.totumT ? window.totumT(s) : s;
+  }
+  function tgUser() {
+    try {
+      var u = window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.user;
+      if (!u) return "";
+      return u.username ? "@" + u.username : (u.id ? String(u.id) : "");
+    } catch (e) { return ""; }
+  }
+  function wallet() {
+    try {
+      var j = JSON.parse(localStorage.getItem("totum.founder") || "null");
+      return j && /^0x[0-9a-f]{40}$/i.test(j.u || "") ? j.u : "";
+    } catch (e) { return ""; }
+  }
+  function show() {
+    say("");
+    if (contact && !contact.value) {
+      var tg = tgUser();
+      if (tg.charAt(0) === "@") contact.value = tg;
+    }
+    try { dlg.showModal(); } catch (e) { try { dlg.show(); } catch (e2) { dlg.setAttribute("open", ""); } }
+  }
+  openBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    show();
+  });
+  if (back) back.addEventListener("click", function () {
+    try { dlg.close(); } catch (e) { dlg.removeAttribute("open"); }
+  });
+  send.addEventListener("click", async function () {
+    var body = (text.value || "").trim();
+    if (body.length < 8) { say("Напишите, что случилось."); return; }
+    send.disabled = true;
+    say("");
+    try {
+      var r = await fetch("/api/support", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          text: body,
+          contact: contact ? contact.value : "",
+          wallet: wallet(),
+          tg: tgUser(),
+          company: hp ? hp.value : "",
+        }),
+      });
+      var j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) { say(j.error || "Не получилось отправить. Напишите ещё раз."); return; }
+      text.value = "";
+      say("Письмо отправлено.");
+    } catch (e) {
+      say("Не получилось отправить. Напишите ещё раз.");
+    } finally {
+      send.disabled = false;
+    }
+  });
+})();
