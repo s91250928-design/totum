@@ -98,13 +98,14 @@
     return field(el) && el.closest && el.closest("dialog") ? el : null;
   }
   function cssPx(name) {
-    var raw = document.documentElement.style.getPropertyValue(name);
-    var n = parseFloat(raw);
+    var n = parseFloat(document.documentElement.style.getPropertyValue(name));
     return n > 80 ? n : 0;
   }
-  // Telegram уменьшает viewport-height, пока клавиатура открыта, и оставляет
-  // viewport-stable-height прежним. Вне Telegram обе величины равны — клавиатуры нет.
-  function tgVisible() {
+  // Реальная высота над клавиатурой. 0 — клавиатура ещё не сообщила размер.
+  function liveGap() {
+    var inner = window.innerHeight;
+    var h = vv ? Math.round(vv.height) : inner;
+    var top = vv ? Math.round(vv.offsetTop || 0) : 0;
     var cur = cssPx("--tg-viewport-height");
     var stable = cssPx("--tg-viewport-stable-height");
     if (!(cur && stable && stable > cur + 80)) {
@@ -112,48 +113,34 @@
       cur = tg ? Number(tg.viewportHeight) || 0 : 0;
       stable = tg ? Number(tg.viewportStableHeight) || 0 : 0;
     }
-    if (cur > 80 && stable > cur + 80) return Math.round(cur);
-    return 0;
+    if (cur > 80 && stable > cur + 80) return Math.max(0, Math.round(inner - cur));
+    return Math.max(0, Math.round(inner - top - h));
   }
-  function metrics() {
-    var inner = window.innerHeight;
-    var h = vv ? Math.round(vv.height) : inner;
-    var top = vv ? Math.round(vv.offsetTop || 0) : 0;
-    var tgH = tgVisible();
-    if (tgH && tgH + 40 < h) {
-      h = tgH;
-      top = 0;
-    }
-    return { h: h, top: top, gap: Math.max(0, Math.round(inner - top - h)) };
+  var knownGap = 0;
+  try {
+    var saved = Number(sessionStorage.getItem("totum.kb"));
+    if (saved > 200 && saved < 520) knownGap = Math.round(saved);
+  } catch (e) {}
+  function guessGap() {
+    if (knownGap > 200) return knownGap;
+    var h = window.innerHeight;
+    return Math.round(Math.max(320, Math.min(430, h * 0.5)));
   }
-  function paint() {
-    var m = metrics();
-    var el = document.activeElement;
-    var on = field(el) && !el.readOnly;
-    var keyboard = m.gap > 80;
+  function applyGap(gap) {
+    var open = mob() && gap > 80;
+    var h = open ? Math.max(180, window.innerHeight - Math.round(gap)) : window.innerHeight;
     var root = document.documentElement;
-    root.style.setProperty("--vv-h", m.h + "px");
-    root.style.setProperty("--vv-top", m.top + "px");
-    root.style.setProperty("--kb", "0px");
-    document.body.classList.toggle("kb", mob() && (on || keyboard));
-    document.body.classList.toggle("kb-open", mob() && keyboard);
-  }
-  function zeroWin() {
-    if (window.scrollY) window.scrollTo(0, 0);
-    var se = document.scrollingElement;
-    if (se && se.scrollTop) se.scrollTop = 0;
-    if (document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
-    if (document.body.scrollTop) document.body.scrollTop = 0;
+    root.style.setProperty("--vv-h", Math.round(h) + "px");
+    root.style.setProperty("--vv-top", "0px");
+    document.body.classList.toggle("kb", mob() && (open || !!dlgField()));
+    document.body.classList.toggle("kb-open", open);
   }
   var dragging = false;
   var userMoved = false;
-  var kicks = [];
-  function clearKicks() {
-    kicks.forEach(function (t) { clearTimeout(t); });
-    kicks = [];
-  }
-  // Поднимаем только то, что ушло под клавиатуру. Обратно вниз не сбрасываем —
-  // из-за этого адрес возврата прыгал и панель переставала листаться.
+  var openedAt = 0;
+  var pend = 0;
+  var pendTimer = 0;
+  // Один сдвиг, чтобы поле и кнопка были над клавиатурой. Обратно вниз не тянем.
   function reveal(el) {
     if (!mob() || dragging || userMoved || !field(el)) return;
     var scroller = el.closest(".dlg-body");
@@ -169,13 +156,11 @@
       if (note && dlg.contains(note) && note.offsetParent) extra = Math.max(extra, note.getBoundingClientRect().bottom);
       if (go && dlg.contains(go) && go.offsetParent) extra = Math.max(extra, go.getBoundingClientRect().bottom);
       var frameNow = scroller.getBoundingClientRect();
-      var mNow = metrics();
-      var room = Math.min(frameNow.bottom, mNow.top + mNow.h) - 14 - (frameNow.top + 8);
+      var room = frameNow.bottom - 14 - (frameNow.top + 8);
       if (extra - fieldRect.top <= room) bottom = extra;
     }
     var frame = scroller.getBoundingClientRect();
-    var m = metrics();
-    var visibleBottom = Math.min(frame.bottom, m.top + m.h) - 14;
+    var visibleBottom = frame.bottom - 14;
     if (bottom > visibleBottom) scroller.scrollTop += bottom - visibleBottom + 8;
     else if (fieldRect.bottom < frame.top + 8) scroller.scrollTop -= frame.top + 8 - fieldRect.bottom;
   }
@@ -183,17 +168,38 @@
     if (!mob() || !field(el) || !el.closest || !el.closest("dialog")) return;
     dragging = false;
     userMoved = false;
-    paint();
-    zeroWin();
-    clearKicks();
-    [0, 50, 160, 320, 640].forEach(function (ms) {
-      kicks.push(setTimeout(function () {
-        if (document.activeElement !== el || dragging || userMoved) return;
-        zeroWin();
-        paint();
-        reveal(el);
-      }, ms));
-    });
+    openedAt = Date.now();
+    clearTimeout(pendTimer);
+    applyGap(guessGap());
+    reveal(el);
+  }
+  function finishGeom() {
+    pendTimer = 0;
+    if (dragging || userMoved || !dlgField()) return;
+    var real = pend;
+    if (real < 80) return;
+    knownGap = real;
+    try { sessionStorage.setItem("totum.kb", String(real)); } catch (e) {}
+    var want = Math.round(window.innerHeight - real);
+    var cur = parseFloat(document.documentElement.style.getPropertyValue("--vv-h")) || 0;
+    if (Math.abs(cur - want) <= 48) return;
+    applyGap(real);
+    reveal(document.activeElement);
+  }
+  function onGeom() {
+    var real = liveGap();
+    if (real > 80) {
+      pend = real;
+      clearTimeout(pendTimer);
+      pendTimer = setTimeout(finishGeom, 90);
+      return;
+    }
+    // Пока клавиатура выезжает, промежуточные нули не разжимают шторку и не двигают скролл.
+    if (dlgField() && Date.now() - openedAt < 900) return;
+    if (!dlgField()) {
+      clearTimeout(pendTimer);
+      applyGap(0);
+    }
   }
   document.addEventListener("touchstart", function (e) {
     var el = e.target.closest && e.target.closest("input, textarea");
@@ -208,7 +214,7 @@
     if (e.target.closest && e.target.closest(".dlg-body")) {
       dragging = true;
       userMoved = true;
-      clearKicks();
+      clearTimeout(pendTimer);
     }
   }, true);
   document.addEventListener("touchend", function () { dragging = false; }, true);
@@ -220,39 +226,30 @@
     if (e.target.closest && e.target.closest(".dlg-body, dialog")) {
       dragging = true;
       userMoved = true;
-      clearKicks();
+      clearTimeout(pendTimer);
     }
   }, { capture: true, passive: true });
   document.addEventListener("focusin", function (e) { arm(e.target); });
   document.addEventListener("focusout", function () {
     setTimeout(function () {
       if (dlgField()) return;
-      clearKicks();
+      clearTimeout(pendTimer);
       dragging = false;
       userMoved = false;
-      paint();
+      openedAt = 0;
+      applyGap(0);
     }, 80);
   });
   document.addEventListener("close", function (e) {
     if (!e.target || e.target.tagName !== "DIALOG") return;
-    clearKicks();
+    clearTimeout(pendTimer);
     dragging = false;
     userMoved = false;
-    paint();
+    openedAt = 0;
+    applyGap(0);
   }, true);
-  function onGeom() {
-    paint();
-    if (!dragging && !userMoved) {
-      zeroWin();
-      reveal(document.activeElement);
-    }
-  }
-  if (vv) {
-    vv.addEventListener("resize", onGeom);
-    vv.addEventListener("scroll", function () { if (dlgField() && !dragging) zeroWin(); });
-  }
+  if (vv) vv.addEventListener("resize", onGeom);
   window.addEventListener("resize", onGeom);
-  window.addEventListener("scroll", function () { if (dlgField() && !dragging) zeroWin(); }, { passive: true });
   var tg = window.Telegram && window.Telegram.WebApp;
   if (tg && tg.onEvent) {
     try { tg.onEvent("viewportChanged", onGeom); } catch (e) {}
