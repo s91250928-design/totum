@@ -871,7 +871,7 @@ html.ton-note-off #tonCatalog{display:none}
     <label class="set-row"><span><b>Риск ADL</b><small>Предупреждение, если позицию могут закрыть по автоделевериджу.</small></span><input type="checkbox" id="setAdl"><i></i></label>
     <div class="set-row set-theme set-lang" data-i18n-skip="1"><span><b id="setLangLabel">Язык</b></span><div class="seg" id="setLangSeg"><button type="button" data-lang-set="ru">Русский</button><button type="button" data-lang-set="en">English</button></div></div>
     <div class="set-row set-theme"><span><b>Тема</b></span><div class="seg" id="setThemeSeg"><button type="button" data-theme-set="dark">Тёмная</button><button type="button" data-theme-set="light">Светлая</button></div></div>
-    <button id="setSupport" class="set-link" type="button"><span><b>Поддержка</b><small>Написать, если что-то не работает</small></span></button>
+    <button id="setSupport" class="set-link" type="button"><span><b>Поддержка</b><small>Идея, пожелание или если что-то не так</small></span></button>
     <div class="set-founder" id="setFounder">
       <b id="setFounderTitle">Амбассадоры</b>
       <p id="setFounderText" class="muted small"></p>
@@ -885,9 +885,9 @@ html.ton-note-off #tonCatalog{display:none}
 <dialog id="supportDlg" class="page-dlg">
   <div class="pg-head"><button id="supBack" class="icon-btn2" type="button" aria-label="Назад">←</button><h2>Поддержка</h2></div>
   <div class="dlg-body sup-body">
-    <p class="muted small">Опишите, что случилось. Письмо придёт на support@totum.trade.</p>
+    <p class="muted small">Напишите, если что-то не так, или поделитесь идеей. Письмо придёт на support@totum.trade.</p>
     <label class="sup-field"><span>Как с вами связаться</span><input id="supContact" maxlength="80" autocomplete="off" placeholder="почта или @telegram"></label>
-    <label class="sup-field"><span>Что случилось</span><textarea id="supText" maxlength="4000" rows="6" placeholder="Коротко: где и что не так"></textarea></label>
+    <label class="sup-field"><span>Сообщение</span><textarea id="supText" maxlength="4000" rows="6" placeholder="Идея или что не так"></textarea></label>
     <input id="supCompany" class="sup-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="supNote" class="muted small"></p>
     <button id="supSend" class="btn wide-btn" type="button">Отправить</button>
@@ -1213,7 +1213,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 </script>
 <script src="desk.js?v=1798402000" defer></script>
 <script src="close-sound.js?v=1796810000" defer></script>
-<script src="i18n.js?v=1798764000"></script>
+<script src="i18n.js?v=1798769000"></script>
 <script src="support.js?v=1798768000" defer></script>
 <script type="module" src="app.js?v=1798761000"></script>
 <script type="module" src="ladder.js?v=1797724100"></script>
