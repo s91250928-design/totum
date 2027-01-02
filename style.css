@@ -418,7 +418,7 @@ dialog .row{margin-top:12px}
 .cp-tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
 .cp-mob{display:none}
 .cp-pane{display:none;flex:1;min-height:0;overflow:auto;padding:14px}
-body[data-cp="info"] #paneInfo,body[data-cp="feed"] #paneFeed,body[data-cp="top"] #paneTop,body[data-cp="tools"] #paneTools,body[data-cp="scalp"] #paneScalp{display:block}
+body[data-cp="info"] #paneInfo,body[data-cp="feed"] #paneFeed,body[data-cp="whales"] #paneWhales,body[data-cp="top"] #paneTop,body[data-cp="tools"] #paneTools,body[data-cp="scalp"] #paneScalp{display:block}
 #paneChart{position:relative}
 body:not([data-cp="chart"]) #paneChart .chart-bar{display:none}
 body:not([data-cp="chart"]) #paneChart .chart-wrap{display:flex!important;visibility:hidden;position:absolute;left:0;right:0;bottom:0;top:44px;pointer-events:none;z-index:0}
@@ -431,6 +431,22 @@ body:not([data-cp="chart"]) #paneChart .chart-wrap{display:flex!important;visibi
 .empty-state{text-align:center;padding:28px 16px;color:var(--muted)}
 .empty-state b{display:block;color:var(--text);font-size:15px;margin-bottom:6px}
 .empty-state p{margin:0 auto;max-width:420px}
+.wh-head{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.wh-head b{font-size:15px}
+#paneWhales{gap:0}
+.wh-empty{padding:28px 8px}
+.wh-card{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:0 0 8px;border:1px solid var(--line);border-left-width:3px;border-radius:10px;background:var(--panel2)}
+.wh-card.B{border-left-color:var(--buy)}
+.wh-card.A{border-left-color:var(--sell)}
+.wh-card.on{outline:1px solid var(--accent)}
+.wh-top,.wh-meta{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.wh-top b{font-size:14px}
+.wh-addr{font-variant-numeric:tabular-nums}
+.wh-meta{color:var(--muted);font-size:12px}
+.wh-facts{display:flex;flex-wrap:wrap;gap:6px}
+.wh-facts span{background:var(--panel);border-radius:6px;padding:2px 6px;font-size:12px}
+.wh-card button{align-self:flex-start;margin-top:2px}
+.wh-err{color:var(--sell)}
 .book-fund{display:none}
 .warn{color:#d97706}
 .pad{padding:12px}

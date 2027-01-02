@@ -481,6 +481,7 @@ html.ton-note-off #tonCatalog{display:none}
       <button data-cp="trades" class="cp-mob" type="button">Сделки</button>
       <button data-cp="info" type="button">Информация</button>
       <button data-cp="feed" type="button">Лента</button>
+      <button data-cp="whales" type="button">Киты</button>
       <button data-cp="top" type="button">Лучшие трейдеры</button>
       <button data-cp="scalp" type="button" class="cp-tools">Скальпинг</button>
       <button data-cp="tools" type="button" class="cp-tools">Инструменты</button>
@@ -544,6 +545,13 @@ html.ton-note-off #tonCatalog{display:none}
     <div class="cp-pane" id="paneScalp"></div>
     <div class="cp-pane" id="paneTools"><div class="tl-tabs" id="tlTabs"><button type="button" data-tl="funding" class="on">Сканер фандинга</button><button type="button" data-tl="arb">Арбитраж фьючерсов</button></div><div id="execPane" class="exec-pane" hidden><h3 id="execTitle">TWAP</h3><p class="muted small" id="execNote" hidden></p><div class="exec-grid"><label>Сумма, USDC<input id="execSum" type="number" inputmode="decimal" min="20" step="any" value="200"></label><label>Кусок, USDC<input id="execChunk" type="number" inputmode="decimal" min="10" step="any" value="50"></label><label id="execEveryLab">Пауза, сек<input id="execEvery" type="number" inputmode="numeric" min="3" max="120" step="1" value="3"></label><label id="execPxLab" hidden>Лимитная цена<input id="execPx" type="number" inputmode="decimal" step="any" placeholder="цена"></label></div><p class="tpsl-hint" id="execLive"></p><div class="exec-go"><button id="execLong" class="btn buy" type="button">Long</button><button id="execShort" class="btn sell" type="button">Short</button><button id="execStop" class="btn ghost" type="button" hidden>Остановить</button></div></div><div id="tlBody"></div></div>
     <div class="cp-pane" id="paneInfo"><div class="inf-tabs" id="infTabs"></div><div id="infoBody"></div></div>
+    <div class="cp-pane" id="paneWhales">
+      <div class="wh-head">
+        <b>Киты</b>
+        <span class="muted small">Удар от $100 000 по этой монете. Свой сокет, торговлю не трогает.</span>
+      </div>
+      <div id="whList"></div>
+    </div>
     <div class="cp-pane" id="paneFeed">
       <div class="feed-me" id="feedMe"></div>
       <div class="feed-compose">
@@ -1215,7 +1223,7 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script src="close-sound.js?v=1796810000" defer></script>
 <script src="i18n.js?v=1798773000"></script>
 <script src="support.js?v=1798775000" defer></script>
-<script type="module" src="app.js?v=1798761000"></script>
+<script type="module" src="app.js?v=1798801000"></script>
 <script type="module" src="ladder.js?v=1797724100"></script>
 <script type="module" src="twap.js?v=1797724100"></script>
 <script type="module" src="position.js?v=1797724100"></script>
@@ -1225,6 +1233,6 @@ try{var tonSaved=JSON.parse(localStorage.getItem("totum-ton-hold")||"[]");if(!Ar
 <script type="module" src="fund.js?v=1798704000"></script>
 <script type="module" src="gram-spot.js?v=1797694000"></script>
 <script src="scrub.js?v=1795914000" defer></script>
-<script src="liq.js?v=1798402000" defer></script>
+<script type="module" src="whale.js?v=1798801000"></script>
 </body>
 </html>
